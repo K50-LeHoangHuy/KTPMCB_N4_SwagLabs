@@ -1,0 +1,32 @@
+name: Playwright UI
+
+on: [push, pull_request]
+
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    env:
+      SWAG_USERNAME: standard_user
+      SWAG_PASSWORD: ${{ secrets.SWAG_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cài thư viện
+        run: python -m pip install -r requirements-ui.txt
+      - name: Cài Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Chạy 12 ca giao diện
+        run: >-
+          python -m pytest tests/ui -v --browser chromium
+          --junitxml=ui-report/results.xml --output=test-results
+          --screenshot=only-on-failure --tracing=retain-on-failure
+      - name: Lưu báo cáo UI
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bao-cao-kiem-thu-ui
+          path: |
+            ui-report/
+            test-results/
